@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buenas noches 🌻</title>
+<meta property="og:title" content="Buenas noches 🌻✨">
+<meta property="og:description" content="Toca el cielo">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;background:#02030a}
+  body{background:linear-gradient(#02030a 0%,#070d2b 45%,#142457 78%,#2a3c76 100%);font-family:'Cormorant Garamond',Georgia,serif;color:#fff}
+  canvas{position:fixed;inset:0;width:100%;height:100%}
+  #t{position:fixed;left:0;right:0;top:17%;text-align:center;padding:0 26px;font-style:italic;font-weight:600;font-size:clamp(32px,8vw,60px);line-height:1.2;text-shadow:0 0 30px rgba(255,225,150,.5),0 2px 10px rgba(0,0,0,.6);transition:opacity .8s;z-index:5}
+  #h{position:fixed;left:0;right:0;top:calc(17% + 110px);text-align:center;font-size:20px;letter-spacing:.25em;font-style:italic;opacity:.8;animation:p 2.4s infinite;z-index:5}
+  @keyframes p{50%{opacity:.3}}
+  #hills{position:fixed;left:0;right:0;bottom:0;width:100%;height:34%;z-index:1}
+  #f{position:fixed;left:0;right:0;bottom:0;height:56%;pointer-events:none;z-index:2}
+  .sf{position:absolute;bottom:-4px;transform-origin:50% 100%;animation:sw 6s ease-in-out infinite;filter:brightness(.82) saturate(.95) drop-shadow(0 0 10px rgba(120,150,255,.25))}
+  @keyframes sw{50%{transform:rotate(2.4deg)}}
+  .sf.pop svg{animation:pop .8s}
+  @keyframes pop{40%{transform:scale(1.07);filter:brightness(1.35)}}
+  #grass{position:fixed;left:0;right:0;bottom:0;width:100%;height:16%;z-index:3;pointer-events:none}
+  .ff{position:fixed;width:5px;height:5px;border-radius:50%;background:#fff6b0;box-shadow:0 0 10px 4px rgba(255,240,140,.7);z-index:4;pointer-events:none;animation:fly var(--d) ease-in-out infinite,gl 2.6s ease-in-out infinite;animation-delay:var(--w),var(--w)}
+  @keyframes fly{0%,100%{transform:translate(0,0)}25%{transform:translate(var(--x1),var(--y1))}50%{transform:translate(var(--x2),var(--y2))}75%{transform:translate(var(--x3),var(--y3))}}
+  @keyframes gl{0%,100%{opacity:.1}50%{opacity:1}}
+  #fog{position:fixed;left:0;right:0;bottom:0;height:30%;background:linear-gradient(transparent,rgba(70,95,170,.18));z-index:3;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="t">Hola, mi amor</div>
+<div id="h">TOCA EL CIELO</div>
+<svg id="hills" viewBox="0 0 400 140" preserveAspectRatio="none">
+  <defs><linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16214a"/><stop offset="1" stop-color="#060a1c"/></linearGradient>
+  <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1331"/><stop offset="1" stop-color="#03050f"/></linearGradient></defs>
+  <path d="M0 70 C60 40 120 60 190 48 C270 34 330 60 400 42 L400 140 L0 140Z" fill="url(#h1)"/>
+  <path d="M0 95 C70 75 140 92 220 80 C300 68 350 88 400 78 L400 140 L0 140Z" fill="url(#h2)"/>
+</svg>
+<div id="f"></div>
+<div id="fog"></div>
+<svg id="grass" viewBox="0 0 400 100" preserveAspectRatio="none"></svg>
+<script>
+/* ---------- random con seed ---------- */
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- cielo ---------- */
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H,stars=[],shoot=[],mw;
+function gauss(r){return (r()+r()+r()+r()-2)/2}
+function buildMW(){
+  mw=document.createElement('canvas');mw.width=W;mw.height=H;const m=mw.getContext('2d'),r=rng(7);
+  const ang=-0.55,cx=W*.55,cy=H*.3,L=Math.hypot(W,H);
+  const blobs=[[.0,0,W*.35,'90,110,210',.16],[.25,.02,W*.3,'150,120,200',.12],[-.25,-.03,W*.3,'110,150,220',.12],[.45,.0,W*.22,'210,170,150',.07],[-.45,.0,W*.22,'120,130,200',.09]];
+  for(const[b,o,rad,col,a] of blobs){const px=cx+Math.cos(ang)*L*b+Math.sin(ang)*o*L,py=cy+Math.sin(ang)*L*b-Math.cos(ang)*o*L;
+    const g=m.createRadialGradient(px,py,0,px,py,rad);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);m.fillStyle=g;m.fillRect(0,0,W,H)}
+  const n=Math.floor(W*H/55);
+  for(let i=0;i<n;i++){const t=(r()-.5)*L*1.1,off=gauss(r)*Math.min(W,H)*.22;
+    const px=cx+Math.cos(ang)*t+Math.sin(ang)*off,py=cy+Math.sin(ang)*t-Math.cos(ang)*off;
+    m.fillStyle=`rgba(${200+r()*55|0},${205+r()*50|0},255,${r()*.5})`;m.fillRect(px,py,r()<.1?1.4:.8,r()<.1?1.4:.8)}
+}
+function init(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  buildMW();stars=[];const r=rng(3),n=Math.floor(W*H/2600);
+  const cols=['190,210,255','255,255,255','255,245,225','255,215,170','170,195,255'];
+  for(let i=0;i<n;i++){const big=r()<.06;stars.push({x:r()*W,y:r()*H*.78,r:big?r()*1.2+1.1:r()*.9+.3,p:r()*6.28,s:r()*.03+.005,on:0,col:cols[Math.floor(r()*cols.length)],big})}}
+addEventListener('resize',init);init();
+function draw(){
+  x.clearRect(0,0,W,H);x.drawImage(mw,0,0,W,H);
+  for(const s of stars){
+    s.p+=s.s;let a=.45+.5*Math.sin(s.p),k=1,col=s.col;
+    if(s.on>0){s.on=Math.max(0,s.on-.003);a=1;k=1.6+s.on*2.4;col='255,228,150'}
+    x.beginPath();x.arc(s.x,s.y,s.r*k,0,6.283);x.fillStyle=`rgba(${col},${a})`;x.shadowColor=`rgb(${col})`;x.shadowBlur=s.r*(s.big?9:4)*k;x.fill();x.shadowBlur=0;
+    if(s.big||s.on>0){x.strokeStyle=`rgba(${col},${a*.35})`;x.lineWidth=.6;const l=s.r*k*4;x.beginPath();x.moveTo(s.x-l,s.y);x.lineTo(s.x+l,s.y);x.moveTo(s.x,s.y-l);x.lineTo(s.x,s.y+l);x.stroke()}}
+  for(let i=shoot.length-1;i>=0;i--){const m=shoot[i];m.x+=m.vx;m.y+=m.vy;m.l-=.011;
+    const tx=m.x-m.vx*16,ty=m.y-m.vy*16,g=x.createLinearGradient(m.x,m.y,tx,ty);
+    g.addColorStop(0,`rgba(255,250,225,${Math.max(m.l,0)})`);g.addColorStop(.3,`rgba(190,210,255,${Math.max(m.l*.5,0)})`);g.addColorStop(1,'rgba(150,180,255,0)');
+    x.strokeStyle=g;x.lineWidth=2.2;x.lineCap='round';x.beginPath();x.moveTo(m.x,m.y);x.lineTo(tx,ty);x.stroke();
+    x.beginPath();x.arc(m.x,m.y,2,0,6.283);x.fillStyle=`rgba(255,255,255,${Math.max(m.l,0)})`;x.shadowColor='#fff';x.shadowBlur=10;x.fill();x.shadowBlur=0;
+    if(m.l<=0)shoot.splice(i,1)}
+  requestAnimationFrame(draw)}
+draw();
+
+/* ---------- girasole realistico ---------- */
+function sunflower(size,seed,uid){
+  const r=rng(seed);let back='',front='',seeds='',leaves='';
+  const petal=(a,len,wid,fill)=>{const l=len*(.9+r()*.2),w=wid*(.9+r()*.2),bend=(r()-.5)*7;
+    return `<g transform="rotate(${a+(r()-.5)*5} 100 100) translate(100 100)"><path d="M0,-30 C${w},-${30+l*.25} ${w+bend},-${30+l*.7} ${bend},-${30+l} C${-w+bend},-${30+l*.7} ${-w},-${30+l*.25} 0,-30Z" fill="${fill}"/><path d="M0,-34 L${bend*.8},-${30+l*.85}" stroke="rgba(130,60,0,.4)" stroke-width="1"/><path d="M${w*.35},-${30+l*.3} L${bend*.7+w*.2},-${30+l*.75}" stroke="rgba(130,60,0,.18)" stroke-width=".8"/><path d="M${-w*.35},-${30+l*.3} L${bend*.7-w*.2},-${30+l*.75}" stroke="rgba(130,60,0,.18)" stroke-width=".8"/></g>`};
+  for(let i=0;i<22;i++)back+=petal(i*(360/22)+8,52,13,`url(#pb${uid})`);
+  for(let i=0;i<22;i++)front+=petal(i*(360/22),56,14,`url(#pf${uid})`);
+  const ga=2.39996;
+  for(let i=1;i<=250;i++){const rr=2.35*Math.sqrt(i),a=i*ga,px=100+rr*Math.cos(a),py=100+rr*Math.sin(a),s=.9+rr/38*1.6;
+    const tone=rr<14?['#1d0f05','#2a160a']:rr<28?['#3a200c','#4d2b10']:['#5c3a14','#74501c'];
+    seeds+=`<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${(s*1.15).toFixed(2)}" ry="${(s*.8).toFixed(2)}" transform="rotate(${(a*57.3).toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})" fill="${tone[i%2]}"/><circle cx="${(px-s*.3).toFixed(1)}" cy="${(py-s*.3).toFixed(1)}" r="${(s*.28).toFixed(2)}" fill="rgba(255,225,150,.22)"/>`}
+  const leaf=(d,vein)=>`<path d="${d}" fill="url(#lf${uid})"/><path d="${vein}" stroke="rgba(190,230,150,.4)" stroke-width="1.2" fill="none"/>`;
+  leaves=leaf('M100 330 C60 285 22 292 8 318 C40 342 78 346 100 330Z','M100 330 C70 316 40 312 14 318')+
+         leaf('M100 380 C142 335 182 342 194 368 C160 392 122 394 100 380Z','M100 380 C130 366 162 362 190 368');
+  return `<svg width="${size}" height="${size*2.2}" viewBox="0 0 200 440" overflow="visible">
+  <defs>
+   <linearGradient id="pb${uid}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a85f00"/><stop offset=".5" stop-color="#e59a00"/><stop offset="1" stop-color="#f4b81c"/></linearGradient>
+   <linearGradient id="pf${uid}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c47400"/><stop offset=".45" stop-color="#ffb800"/><stop offset="1" stop-color="#ffd84a"/></linearGradient>
+   <radialGradient id="dk${uid}"><stop offset="0" stop-color="#1a0d04"/><stop offset=".6" stop-color="#3b2009"/><stop offset=".88" stop-color="#6b4a18"/><stop offset="1" stop-color="#8b6a24"/></radialGradient>
+   <linearGradient id="st${uid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a6a2c"/><stop offset=".5" stop-color="#4c9a3e"/><stop offset="1" stop-color="#245a27"/></linearGradient>
+   <linearGradient id="lf${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fa042"/><stop offset="1" stop-color="#1f5a25"/></linearGradient>
+  </defs>
+  <path d="M96 140 C92 240 104 340 98 440 L108 440 C112 340 100 240 104 140Z" fill="url(#st${uid})"/>
+  ${leaves}
+  <circle cx="100" cy="100" r="40" fill="rgba(0,0,0,.35)"/>
+  ${back}${front}
+  <circle cx="100" cy="100" r="40" fill="url(#dk${uid})"/>
+  ${seeds}
+  <circle cx="100" cy="100" r="40" fill="none" stroke="rgba(30,15,0,.6)" stroke-width="2.5"/>
+  </svg>`}
+
+const F=document.getElementById('f'),vw=innerWidth;
+const cfg=[[-5,170],[15,125],[33,185],[55,135],[72,175],[89,120]];
+const sfs=cfg.map(([l,s],i)=>{const d=document.createElement('div');d.className='sf';
+  const size=Math.min(s,vw*.4);d.style.left=l+'%';d.style.animationDelay=(i*.9)+'s';d.style.animationDuration=(5.5+i*.4)+'s';
+  d.innerHTML=sunflower(size,11+i*17,i);F.appendChild(d);return d});
+
+/* ---------- erba ---------- */
+(function(){const g=document.getElementById('grass'),r=rng(21);let h='';
+  for(let i=0;i<150;i++){const px=r()*400,hh=18+r()*55,bend=(r()-.5)*18,w=1.2+r()*1.6;
+    h+=`<path d="M${px} 100 Q${px+bend*.4} ${100-hh*.6} ${px+bend} ${100-hh} Q${px+bend*.5+w} ${100-hh*.55} ${px+w*2} 100Z" fill="${r()<.5?'#050a14':'#08111f'}"/>`}
+  g.innerHTML=h})();
+
+/* ---------- lucciole ---------- */
+for(let i=0;i<14;i++){const e=document.createElement('div');e.className='ff';
+  const R=()=>(Math.random()-.5)*90+'px';
+  e.style.cssText+=`left:${Math.random()*100}vw;top:${55+Math.random()*38}vh;--d:${9+Math.random()*8}s;--w:${-Math.random()*10}s;--x1:${R()};--y1:${R()};--x2:${R()};--y2:${R()};--x3:${R()};--y3:${R()}`;
+  document.body.appendChild(e)}
+
+/* ---------- interazione ---------- */
+const frases=["Te quiero 🤍","Eres muy especial para mí","Eres mi girasol favorito 🌻","Y mi estrella favorita ✨","Gracias por existir","Descansa, mi amor","Buenas noches 🌙","Que sueñes bonito"];
+let i=0;const t=document.getElementById('t');
+addEventListener('pointerdown',e=>{
+  document.getElementById('h').style.display='none';
+  t.style.opacity=0;setTimeout(()=>{t.textContent=frases[i%frases.length];i++;t.style.opacity=1},350);
+  let best=null,bd=1e9;for(const s of stars){const d=(s.x-e.clientX)**2+(s.y-e.clientY)**2;if(d<bd){bd=d;best=s}}
+  if(best)best.on=1;
+  for(let k=0;k<14;k++){const s=stars[Math.floor(Math.random()*stars.length)];setTimeout(()=>s.on=1,k*90)}
+  shoot.push({x:Math.random()*W*.5,y:Math.random()*H*.18,vx:9,vy:3.8,l:1});
+  const sf=sfs[Math.floor(Math.random()*sfs.length)];sf.classList.remove('pop');void sf.offsetWidth;sf.classList.add('pop');
+});
+</script>
+</body>
+</html>
